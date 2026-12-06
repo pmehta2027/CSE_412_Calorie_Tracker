@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meals Main</title>
+</head>
+<body>
+  <div>
+    <form action="{{ url_for('logout') }}" method="POST">
+      <button type="submit" style="padding: 0; border: 0; background: none; color: LinkText; font: inherit; text-decoration: underline; cursor: pointer;">Logout</button>
+    </form>
+  </div>
+
+  <div>
+    <h1>Meals and Macros</h1>
+    <form action="{{ url_for('meals') }}" method="GET">
+      <label>Date: <input type="date" name="date" value="{{ selected_date }}" required></label>
+      <button type="submit">View Meals</button>
+    </form>
+
+    {% if error %}
+    <p role="alert">{{ error }}</p>
+    {% else %}
+    <table border="1">
+      <thead>
+        <tr>
+          <th scope="col">Meal</th>
+          <th scope="col">Food</th>
+          <th scope="col">Calories</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for meal in meals %}
+        <tr>
+          <td>{{ meal.mealtype }}</td>
+          <td>{{ meal.foodname if meal.foodname is not none else 'No food recorded' }}</td>
+          <td>{{ meal.calories if meal.calories is not none else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No meals logged for this date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>Total Calories: <strong>{{ total_calories }}</strong> kcal</p>
+    {% endif %}
+  </div>
+</body>
+</html>
