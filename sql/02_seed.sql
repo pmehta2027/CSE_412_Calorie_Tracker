@@ -13,13 +13,13 @@ INSERT INTO category (name) VALUES
 
 
 -- 2. INSERT USERS
--- Demo passwords only; real passwords must be hashed.
+-- Werkzeug password hashes for the two local demo accounts.
 
 INSERT INTO app_user
 (username, password, email, role)
 VALUES
-('user1', 'pass1', 'user1@email.com', 'customer'),
-('coach1', 'pass2', 'coach1@email.com', 'admin');
+('user1', 'pbkdf2:sha256:600000$fd19a0d58dd0d976$60e40cd45419aedab1d9777ff9de64a2b9cc7648365dd4bd8a5a8cd503e45289', 'user1@email.com', 'customer'),
+('coach1', 'pbkdf2:sha256:600000$513d01cd0b9d48a1$f134f4aeef8b71e5528538e36b02e36a0ac035761a24d49ddbdaed218589e435', 'coach1@email.com', 'admin');
 
 
 -- 3. INSERT FOODS
