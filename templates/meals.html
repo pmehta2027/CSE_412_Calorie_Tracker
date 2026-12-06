@@ -8,10 +8,14 @@
 <body>
 
   <div>
-    <a href="">Add Meals</a>
-    <a href="">Goals</a>
-    <a href="">Logout</a>
+    <a href="/add_meal">Add Meals</a>
+    <a href="/goals">Goals</a>
   </div>
+
+  <form method="GET" action="/meals">
+    Date: <input type="date" name="date" value="{{ selected_date }}">
+    <button type="submit">Show Date</button>
+  </form>
 
   <div>
 
@@ -22,14 +26,25 @@
         <th>Food</th>
         <th>Calories</th>
       </tr>
+      {% for row in meals %}
+      <tr>
+        <td>{{ row.mealtype }}</td>
+        <td>{{ row.foodname }}</td>
+        <td>{{ row.calories }}</td>
+      </tr>
+      {% endfor %}
     </table>
 
-    <p>Total Calories: {{ totalCalories }}</p>
+    <p>Total Calories: {{ total_calories }}</p>
 
     <!--Delete Meal-->
-    <form action="" method="POST">
+    {% for meal_id, items in meals %}
+    <form action="/delete_meal" method="POST">
+      <input type="hidden" name="meal_id" value="{{ meal_id }}">
+      {{ items[0].mealtype }}
       <button type="submit">Delete Meal</button>
     </form>
+    {% endfor %}
   </div>
 
 </body>
