@@ -6,46 +6,45 @@
   <title>Meals Main</title>
 </head>
 <body>
-
-  <div>
-    <a href="/add_meal">Add Meals</a>
-    <a href="/goals">Goals</a>
-  </div>
-
-  <form method="GET" action="/meals">
-    Date: <input type="date" name="date" value="{{ selected_date }}">
-    <button type="submit">Show Date</button>
-  </form>
-
-  <div>
-
-    <table border="1">
-      <h1>Today's Meals and Macros</h1>
-      <tr>
-        <th>Meal</th>
-        <th>Food</th>
-        <th>Calories</th>
-      </tr>
-      {% for row in meals %}
-      <tr>
-        <td>{{ row.mealtype }}</td>
-        <td>{{ row.foodname }}</td>
-        <td>{{ row.calories }}</td>
-      </tr>
-      {% endfor %}
-    </table>
-
-    <p>Total Calories: {{ total_calories }}</p>
-
-    <!--Delete Meal-->
-    {% for meal_id, items in meals %}
-    <form action="/delete_meal" method="POST">
-      <input type="hidden" name="meal_id" value="{{ meal_id }}">
-      {{ items[0].mealtype }}
-      <button type="submit">Delete Meal</button>
+  <nav>
+    <a href="{{ url_for('add_meal', date=selected_date) }}">Add Meals</a>
+    <a href="{{ url_for('goals') }}">Goals</a>
+    <form action="{{ url_for('logout') }}" method="POST">
+      <button type="submit">Logout</button>
     </form>
+  </nav>
+  <h1>Meals and Macros</h1>
+  <form method="GET" action="{{ url_for('meals') }}">
+    <label for="meal-date">Date:</label>
+    <input id="meal-date" type="date" name="date" value="{{ selected_date }}" required>
+    <button type="submit">View Meals</button>
+  </form>
+  {% if error %}
+  <p>{{ error }}</p>
+  {% else %}
+  <table border="1">
+    <tr><th>Meal</th><th>Food</th><th>Calories</th></tr>
+    {% for row in meals %}
+    <tr>
+      <td>{{ row.mealtype }}</td>
+      <td>{{ row.foodname if row.foodname is not none else 'No food added' }}</td>
+      <td>{{ row.calories if row.calories is not none else 0 }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No meals found for this date.</td></tr>
     {% endfor %}
-  </div>
-
+  </table>
+  <p>Total Calories: {{ total_calories }} kcal</p>
+  <p>Total Protein: {{ total_protein }} g</p>
+  <p>Total Carbohydrates: {{ total_carbs }} g</p>
+  <p>Total Fat: {{ total_fat }} g</p>
+  {% for row in meals|unique(attribute='mealid') %}
+  <form action="{{ url_for('delete_meal') }}" method="POST">
+    <input type="hidden" name="meal_id" value="{{ row.mealid }}">
+    {{ row.mealtype }} (Meal {{ row.mealid }})
+    <button type="submit">Delete Meal</button>
+  </form>
+  {% endfor %}
+  {% endif %}
 </body>
 </html>

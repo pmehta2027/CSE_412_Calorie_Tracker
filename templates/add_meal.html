@@ -8,8 +8,10 @@
 <body>
 
   <a href="/meals">Back to Meals</a>
-  
   <form action="/add_meal" method="POST">
+  <label for="meal-date">Date:</label>
+  <input id="meal-date" type="date" name="date"
+       value="{{ selected_date }}" required>
     
     Meal Type:
     <select name="meal_type">

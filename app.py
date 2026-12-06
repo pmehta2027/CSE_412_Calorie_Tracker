@@ -61,7 +61,8 @@ def create_app():
         with psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row) as conn:
             rows = conn.execute(
                 """
-                SELECT m.mealid, m.mealtype, f.foodname, f.calories
+                SELECT m.mealid, m.mealtype, f.foodname,
+                    f.calories, f.protein, f.carbohydrates, f.totalfat
                 FROM meal AS m
                 LEFT JOIN meal_food AS mf ON mf.mealid = m.mealid
                 LEFT JOIN food AS f ON f.foodid = mf.foodid
@@ -71,11 +72,29 @@ def create_app():
                 (user_id, selected_date),
             ).fetchall()
 
+            totals = conn.execute(
+                """
+                SELECT
+                    COALESCE(SUM(f.calories), 0) AS total_calories,
+                    COALESCE(SUM(f.protein), 0) AS total_protein,
+                    COALESCE(SUM(f.carbohydrates), 0) AS total_carbs,
+                    COALESCE(SUM(f.totalfat), 0) AS total_fat
+                FROM meal AS m
+                JOIN meal_food AS mf ON m.mealid = mf.mealid
+                JOIN food AS f ON mf.foodid = f.foodid
+                WHERE m.userid = %s AND m.date = %s
+                """,
+                (user_id, selected_date),
+            ).fetchone()
+
         return render_template(
             "meals.html",
             meals=rows,
             selected_date=selected_date.isoformat(),
-            total_calories=sum(row["calories"] or 0 for row in rows),
+            total_calories=totals["total_calories"],
+            total_protein=totals["total_protein"],
+            total_carbs=totals["total_carbs"],
+            total_fat=totals["total_fat"],
         )
 
     @app.route("/add_meal", methods=["GET", "POST"])
@@ -148,4 +167,57 @@ def create_app():
 
         return redirect(url_for("meals", date=deleted["date"].isoformat()))
 
+    @app.route("/goals", methods=["GET", "POST"])
+    def goals():
+        user_id = session.get("user_id")
+        if user_id is None:
+            return redirect(url_for("login"))
+
+        with psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row) as conn:
+
+            if request.method == "POST":
+                goal_id = request.form.get("goal_id", type=int)
+                calories = request.form.get("calories", type=int)
+                protein = request.form.get("protein", type=int)
+                carbohydrates = request.form.get("carbohydrates", type=int)
+                fats = request.form.get("fats", type=int)
+
+                values = [goal_id, calories, protein, carbohydrates, fats]
+
+                if any(v is None or v < 0 or v > 2147483647 for v in values) or goal_id == 0:
+                    abort(400)
+
+                updated = conn.execute(
+                    """
+                    UPDATE goal
+                    SET dailycaloricintake = %s,
+                        dailyproteintarget = %s,
+                        dailycarbohydratetarget = %s,
+                        dailyfattarget = %s
+                    WHERE goalid = %s AND userid = %s
+                    RETURNING goalid
+                    """,
+                    (calories, protein, carbohydrates, fats, goal_id, user_id),
+                ).fetchone()
+
+                if updated is None:
+                    abort(404)
+
+                return redirect(url_for("goals"))
+
+            rows = conn.execute(
+                """
+                SELECT goalid, goaldate,
+                       dailycaloricintake,
+                       dailyproteintarget,
+                       dailycarbohydratetarget,
+                       dailyfattarget
+                FROM goal
+                WHERE userid = %s
+                ORDER BY goaldate DESC
+                """,
+                (user_id,),
+            ).fetchall()
+
+        return render_template("goals.html", goals=rows)
     return app

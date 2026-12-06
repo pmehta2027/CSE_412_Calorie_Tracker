@@ -7,22 +7,36 @@
 </head>
 <body>
   <h1>Goals</h1>
+
+  <a href="{{ url_for('meals') }}">Back to Meals</a>
+
+  {% for goal in goals %}
   <div>
+    <h2>Goal Date: {{ goal.goaldate }}</h2>
+
     <form action="/goals" method="POST">
-      
+
+      <input type="hidden" name="goal_id" value="{{ goal.goalid }}">
+
+      Daily Calorie Goal (kcal):
+      <input type="number" name="calories" value="{{ goal.dailycaloricintake }}" min="0" required>
+
       Daily Protein Goal (g):
-      <input type="number" name="protein">
+      <input type="number" name="protein" value="{{ goal.dailyproteintarget }}" min="0" required>
 
       Daily Carbohydrate Goal (g):
-      <input type="number" name="carbohydrates">
+      <input type="number" name="carbohydrates" value="{{ goal.dailycarbohydratetarget }}" min="0" required>
 
       Daily Fats Goal (g):
-      <input type="number" name="fats">
+      <input type="number" name="fats" value="{{ goal.dailyfattarget }}" min="0" required>
 
-      Daily Sodium Goal (g)
-      <input type="number" name="sodium">
+      <button type="submit">Update Goals</button>
 
     </form>
   </div>
+  {% else %}
+    <p>No nutrition goals found.</p>
+  {% endfor %}
+
 </body>
 </html>
