@@ -6,8 +6,11 @@
   <title>Add Meal</title>
 </head>
 <body>
-  <form action="/add_meal" method="POST">
 
+  <a href="/meals">Back to Meals</a>
+  
+  <form action="/add_meal" method="POST">
+    
     Meal Type:
     <select name="meal_type">
       <option value="Breakfast">Breakfast</option>
@@ -15,8 +18,12 @@
       <option value="Dinner">Dinner</option>
     </select>
 
-    Select Food
-    
+    Foods
+    {% for food in foods %}
+    <input type="checkbox" name="food_ids" value ="{{food.foodid}}">
+      {{ food.foodname }} ({{food.calories}} calories)
+    {% endfor %}
+    <button type="submit">Add Meal</button>
 
   </form>
 </body>
