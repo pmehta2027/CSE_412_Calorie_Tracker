@@ -53,4 +53,4 @@ If PostgreSQL requires a specific host or role, use the same connection settings
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). This will take you to the login page.
 
-Sign in as `user1` using the local demo password given by the team. Once you sign in you should see the **Meals** page. The **Add Meal** form should list foods from the seed data.
+Sign in as `user1` using the local demo password 'pass1'. Once you sign in you should see the **Meals** page. The **Add Meal** form should list foods from the seed data.
